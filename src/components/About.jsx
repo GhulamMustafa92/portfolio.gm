@@ -58,7 +58,7 @@ const cardBase =
 
 export default function About() {
   return (
-    <section id="work" className="max-w-6xl mx-auto px-6 py-20">
+    <section id="work" className="scroll-mt-24 max-w-6xl mx-auto px-6 py-20">
       {/* Heading */}
       <div className="text-center mb-14">
         <span className="inline-block text-xs font-semibold tracking-[0.25em] uppercase text-cyan-400 border border-cyan-400/30 bg-cyan-400/5 rounded-full px-4 py-1 mb-4">

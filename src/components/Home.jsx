@@ -13,6 +13,11 @@ import Typed from "typed.js";
 import { useEffect, useRef, useState } from "react";
 import { RiPlayLargeFill, RiPauseLargeFill } from "react-icons/ri";
 import myimg from "../assets/myimg.png";
+
+// Common hover: neeche se cyan color bharta hai
+const fillHover =
+  "isolate overflow-hidden cursor-pointer transition-all duration-300 hover:text-black before:absolute before:inset-0 before:-z-10 before:origin-bottom before:scale-y-0 before:bg-cyan-400 before:transition-transform before:duration-300 hover:before:scale-y-100";
+
 export default function Home() {
   const typedRef = useRef(null);
   const audioRef = useRef(null);
@@ -86,7 +91,7 @@ export default function Home() {
       <button
         onClick={toggleMusic}
         aria-label={playing ? "Music off" : "Music on"}
-        className="fixed right-4 bottom-4 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-800 hover:from-blue-400 hover:to-blue-700 text-white text-xl border border-blue-400/40 shadow-[0_0_25px_#1447e6] transition-all duration-300 hover:scale-110 cursor-pointer"
+        className={`fixed right-4 bottom-4 z-50 flex items-center justify-center w-12 h-12 rounded-full bg-gradient-to-br from-blue-500 to-blue-800 text-white text-xl border border-cyan-400/60 shadow-[0_0_25px_#1447e6] hover:scale-110 ${fillHover}`}
       >
         {playing ? <RiPauseLargeFill /> : <RiPlayLargeFill />}
       </button>
@@ -100,7 +105,7 @@ export default function Home() {
       <div className="relative z-10">
         <div
           id="home"
-          className="grid grid-cols-1 max-w-6xl mx-auto py-4 my-18 md:grid-cols-2  items-center gap-10 px-6 md:px-16"
+          className="scroll-mt-24 grid grid-cols-1 max-w-6xl mx-auto py-4 my-18 md:grid-cols-2 items-center gap-10 px-6 md:px-16"
         >
           {/* Left Text Section */}
           <div className="space-y-6">
@@ -123,10 +128,14 @@ export default function Home() {
                 and automation to deliver real-world business value.
               </p>
               <div className="flex justify-center md:justify-start">
-                <button className="bg-blue-700  text-white px-4 py-2 rounded-md  transition-colors">
+                <button
+                  className={`relative px-5 py-2 rounded-full hover:-rotate-4 active:scale-120 bg-blue-700 text-white border hover:scale-110 hover:-rotate-4  border-cyan-400/60 ${fillHover}`}
+                >
                   Check portFolio
                 </button>
-                <button className=" mx-2 px-4 py-2 rounded-md text-blue-600 text-sm border  bg-blur-3xl border-blue-600 transition-colors">
+                <button
+                  className={`relative mx-2 active:scale-120 hover:rotate-4 px-5 py-2 rounded-full text-blue-400 text-sm border border-cyan-400 ${fillHover}`}
+                >
                   Contact Me
                 </button>
               </div>

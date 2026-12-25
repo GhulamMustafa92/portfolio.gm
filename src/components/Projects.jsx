@@ -34,7 +34,7 @@ export default function Projects() {
   ]
 
   return (
-    <div className="min-h-screen bg-black py-12 px-6">
+    <div id="services" className="scroll-mt-24 min-h-screen bg-black py-12 px-6">
       <h1 className="text-4xl font-bold text-center mb-10">
         <span className="text-white">My</span>{' '}
         <span className="text-blue-600">Projects</span>

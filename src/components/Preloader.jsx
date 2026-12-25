@@ -203,7 +203,7 @@ export default function Preloader() {
               {["Ghulam", "Mustafa!"].map((word, wi) => (
                 <span
                   key={wi}
-                  className={`inline-block  whitespace-nowrap ${wi === 0 ? "mr-[0.3em]" : "ml-10"}`}
+                  className={`inline-block  whitespace-nowrap ${wi === 0 ? "mr-[0.3em]" : "ml-8"}`}
                 >
                   {word.split("").map((ch, i) => (
                     <span
@@ -227,7 +227,7 @@ export default function Preloader() {
           />
 
           <div className="p-right max-w-[240px] text-center md:text-left">
-            <p className="text-7xl mt-15 tracking-[0.25em] text-blue-500">
+            <p className="text-7xl mt-15 tracking-[0.15em] text-blue-500">
               {"MERN STACK".split(" ").map((word, wi) => (
                 <span
                   key={wi}
