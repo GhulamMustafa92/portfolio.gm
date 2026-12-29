@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import myImg from "../assets/myimg.png"; // Preloader.jsx src/components mein hai to yehi path; warna adjust karein
+import myImg from "../assets/myimg.png";
 import typing from "../assets/typing.mp3";
 
-export default function Preloader() {
+export default function Preloader({ onReveal, musicRef }) {
   const [loading, setLoading] = useState(true);
   const root = useRef(null);
+  const revealedRef = useRef(false);
 
   useEffect(() => {
     if (!loading) return;
@@ -14,18 +15,40 @@ export default function Preloader() {
     typingAudio.loop = true;
     typingAudio.volume = 0.5;
 
+    const bgAudio = musicRef?.current;
+
     const startTyping = () => {
       typingAudio.currentTime = 0;
-      typingAudio.play().catch(() => {}); // autoplay block hua to silently ignore
+      typingAudio.play().catch(() => {});
     };
     const stopTyping = () => {
       typingAudio.pause();
       typingAudio.currentTime = 0;
     };
 
+    const startBgMusic = () => {
+      bgAudio?.play().catch(() => {});
+    };
+
+    // Preloader mount hotay hi song chalane ki koshish (autoplay block ho to pehle click par)
+    startBgMusic();
+    const unlockOnClick = () => {
+      startBgMusic();
+    };
+    window.addEventListener("pointerdown", unlockOnClick, { once: true });
+
+    const triggerReveal = () => {
+      if (revealedRef.current) return;
+      revealedRef.current = true;
+      onReveal?.(true);
+    };
+
     const ctx = gsap.context(() => {
       const tl = gsap.timeline({
-        onComplete: () => setLoading(false), // exit animation ke baad preloader remove
+        onComplete: () => {
+          triggerReveal();
+          setLoading(false);
+        },
       });
 
       // 1) PORTFOLIO letters
@@ -34,7 +57,7 @@ export default function Preloader() {
         { opacity: 0, y: 60 },
         { opacity: 1, y: 0, duration: 0.6, stagger: 0.1, ease: "power3.out" },
       )
-        // 2) HELLO, I'M: letter by letter neeche se upar + typing sound
+        // 2) HELLO, I'M + typing sound
         .call(startTyping, null, "+=0.05")
         .fromTo(
           ".h-letter",
@@ -48,7 +71,6 @@ export default function Preloader() {
           },
           "<",
         )
-        // Name: letter by letter neeche se upar, sound chalta rehta hai
         .fromTo(
           ".n-letter",
           { yPercent: 110, opacity: 0 },
@@ -61,7 +83,7 @@ export default function Preloader() {
           },
           "-=0.2",
         )
-        // 3) Image: white silhouette + glow se asli colors mein
+        // 3) Image
         .fromTo(
           ".p-img",
           {
@@ -77,11 +99,11 @@ export default function Preloader() {
               "brightness(1) invert(0) drop-shadow(0px 0px 0px rgba(255,255,255,0))",
             duration: 1.2,
             ease: "power2.out",
-            clearProps: "filter", // animation ke baad filter hata do
+            clearProps: "filter",
           },
           "-=0.1",
         )
-        // 4) Right text (MERN STACK): letter by letter neeche se upar
+        // 4) MERN STACK
         .fromTo(
           ".r-letter",
           { yPercent: 110, opacity: 0 },
@@ -94,7 +116,7 @@ export default function Preloader() {
           },
           "-=0.2",
         )
-        // 4b) React • Express • MONGODB: letter by letter right se left + sound yahan band
+        // React • Express • MONGODB
         .fromTo(
           ".s-letter",
           { xPercent: 110, opacity: 0 },
@@ -108,7 +130,7 @@ export default function Preloader() {
           },
           "-=0.2",
         )
-        // 5) Exit: content zoom + blur fade, blue line phailti hai, phir shutter khulta hai
+        // 5) Exit shutter
         .to(
           ".p-content",
           {
@@ -126,6 +148,7 @@ export default function Preloader() {
           { opacity: 1, scaleX: 1, duration: 0.4, ease: "power2.out" },
           "-=0.25",
         )
+        .call(triggerReveal)
         .to(
           ".p-panel-top",
           { yPercent: -100, duration: 0.9, ease: "power4.inOut" },
@@ -138,9 +161,8 @@ export default function Preloader() {
         )
         .to(".p-line", { opacity: 0, duration: 0.3, ease: "none" }, "<0.3");
 
-      tl.duration(13); // poori animation (exit samet) exactly 13 sec
+      tl.duration(13);
 
-      // Progress bar
       gsap.fromTo(
         ".p-progress",
         { width: "0%" },
@@ -149,10 +171,11 @@ export default function Preloader() {
     }, root);
 
     return () => {
+      window.removeEventListener("pointerdown", unlockOnClick);
       ctx.revert();
-      stopTyping(); // preloader hatne par bhi sound band
+      stopTyping();
     };
-  }, [loading]);
+  }, [loading, onReveal, musicRef]);
 
   if (!loading) return null;
 
@@ -161,14 +184,12 @@ export default function Preloader() {
       ref={root}
       className="fixed inset-0 z-[9999] w-full overflow-hidden text-white"
     >
-      {/* Black shutter panels (exit par alag hote hain) */}
       <div className="p-panel-top absolute left-0 top-0 h-1/2 w-full bg-black" />
       <div className="p-panel-bottom absolute bottom-0 left-0 h-1/2 w-full bg-black" />
 
-      {/* Center glowing line (exit par phailti hai) */}
       <div className="p-line pointer-events-none absolute left-0 top-1/2 z-[3] h-[2px] w-full origin-left -translate-y-1/2 bg-blue-500 opacity-0 shadow-[0_0_25px_6px_rgba(59,130,246,0.8)]" />
 
-      <div className="p-content relative mx-auto flex h-full  max-w-7xl flex-col items-center justify-center px-4">
+      <div className="p-content relative mx-auto flex h-full max-w-7xl flex-col items-center justify-center px-4">
         <h1 className="pointer-events-none absolute left-[50%] top-1/2 z-[1] -translate-x-1/2 -translate-y-1/2 select-none whitespace-nowrap text-[clamp(2rem,10vw,9rem)] font-black tracking-wide text-blue-500">
           {"PORTFOLIO".split("").map((ch, i) => (
             <span key={i} className="p-letter inline-block opacity-0">
@@ -199,11 +220,10 @@ export default function Preloader() {
               ))}
             </p>
             <h2 className="mt-36 leading-none text-[clamp(4.1rem,5vw,4.8rem)] font-bold">
-              {" "}
               {["Ghulam", "Mustafa!"].map((word, wi) => (
                 <span
                   key={wi}
-                  className={`inline-block  whitespace-nowrap ${wi === 0 ? "mr-[0.3em]" : "ml-8"}`}
+                  className={`inline-block whitespace-nowrap ${wi === 0 ? "mr-[0.3em]" : "ml-8"}`}
                 >
                   {word.split("").map((ch, i) => (
                     <span
