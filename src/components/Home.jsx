@@ -13,7 +13,7 @@ import myimg from "../assets/myimg.png";
 // Dark mode: black / blue / cyan
 
 const animations = `
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap');
 
 .font-sans-body { font-family: 'Inter', system-ui, sans-serif; }
 
@@ -95,10 +95,11 @@ const RINGS = [
 ];
 
 // [light aur dark rang, speed (seconds), oonchai]
+// [light aur dark rang, speed (seconds), oonchai]
 const WAVES = [
-  ["fill-[#0d3524]/15 dark:fill-blue-700/25", 18, "45%"],
-  ["fill-[#2f9e62]/20 dark:fill-blue-500/20", 12, "32%"],
-  ["fill-[#bff747]/40 dark:fill-cyan-400/15", 8, "20%"],
+  ["fill-[#0d3524]/15 dark:fill-blue-700/25", 18, "100%"],
+  ["fill-[#2f9e62]/20 dark:fill-blue-500/20", 12, "71%"],
+  ["fill-[#bff747]/40 dark:fill-cyan-400/15", 8, "44%"],
 ];
 
 // ==============================
@@ -159,7 +160,7 @@ function Intro() {
       </p>
 
       <div className="rise" style={delay(0.15)}>
-        <h1 className="shine mt-2 bg-gradient-to-r from-[#0d3524] via-[#2f7d4f] to-[#0d3524] bg-clip-text pb-2 text-5xl font-bold tracking-tight text-transparent sm:text-6xl xl:text-7xl dark:from-white dark:via-cyan-300 dark:to-white">
+        <h1 className="shine mt-2 bg-gradient-to-r from-[#0d3524] via-[#2f7d4f] to-[#0d3524] bg-clip-text pb-2 text-4xl font-bold tracking-tight text-transparent min-[380px]:text-5xl sm:text-6xl xl:text-7xl dark:from-white dark:via-cyan-300 dark:to-white">
           Ghulam Mustafa
         </h1>
       </div>
@@ -281,24 +282,33 @@ export default function Home({ musicRef, playing }) {
   return (
     <section
       id="home"
-      className="font-sans-body relative isolate flex min-h-screen w-full scroll-mt-24 flex-col justify-center overflow-hidden bg-gradient-to-br from-[#f7faf5] via-[#eef6e9] to-[#dfeeda] transition-colors duration-500 dark:from-black dark:via-blue-950 dark:to-slate-950"
+      className="font-sans-body relative isolate flex min-h-[calc(100svh-6.5rem)] w-full scroll-mt-24 flex-col justify-center overflow-hidden bg-gradient-to-br from-[#f7faf5] via-[#eef6e9] to-[#dfeeda] transition-colors duration-500 dark:from-black dark:via-blue-950 dark:to-slate-950"
     >
       <style>{animations}</style>
 
       {/* Top glow + chalti hui waves (light aur dark) */}
       <div className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(13,53,36,0.35),transparent_60%)] dark:bg-[radial-gradient(ellipse_at_top,rgba(37,99,235,0.4),transparent_60%)]" />
-        {WAVES.map(([colors, seconds, height]) => (
-          <svg
-            key={seconds}
-            viewBox="0 0 2400 200"
-            preserveAspectRatio="none"
-            className={`wave absolute bottom-0 left-0 w-[200%] ${colors}`}
-            style={{ height, animationDuration: `${seconds}s` }}
-          >
-            <path d="M0 100 Q300 0 600 100 T1200 100 T1800 100 T2400 100 V200 H0 Z" />
-          </svg>
-        ))}
+
+        {/* Poori screen par dot grid */}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(rgba(13,53,36,0.25)_1.5px,transparent_1.5px)] [background-size:28px_28px] dark:bg-[radial-gradient(rgba(103,232,249,0.22)_1.5px,transparent_1.5px)]"
+        />
+
+               <div className="absolute inset-x-0 bottom-0 h-20 sm:h-36 md:h-48 lg:h-[45%]">
+          {WAVES.map(([colors, seconds, height]) => (
+            <svg
+              key={seconds}
+              viewBox="0 0 2400 200"
+              preserveAspectRatio="none"
+              className={`wave absolute bottom-0 left-0 w-[200%] ${colors}`}
+              style={{ height, animationDuration: `${seconds}s` }}
+            >
+              <path d="M0 100 Q300 0 600 100 T1200 100 T1800 100 T2400 100 V200 H0 Z" />
+            </svg>
+          ))}
+        </div>
       </div>
 
       <button
@@ -306,17 +316,22 @@ export default function Home({ musicRef, playing }) {
         onClick={toggleMusic}
         aria-label={playing ? "Turn song off" : "Turn song on"}
         title={playing ? "Pause background music" : "Play background music"}
-        className={`fixed right-6 bottom-6 z-[1000] flex size-14 items-center justify-center rounded-full text-xl ${limeButton}`}
+        className={`fixed right-4 bottom-4 z-[1000] flex size-12 items-center justify-center rounded-full text-xl sm:right-6 sm:bottom-6 sm:size-14 ${limeButton}`}
       >
         {playing ? <RiPauseLargeFill /> : <RiPlayLargeFill />}
       </button>
 
-      <div className="mx-auto w-full max-w-[1360px] px-6 py-12 lg:py-16">
+      <div className="mx-auto w-full max-w-[1360px] px-4 py-8 sm:px-6 sm:py-12 lg:-translate-y-6 lg:py-16">
         <div className="grid w-full grid-cols-1 items-center justify-items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(440px,580px)] lg:gap-10 xl:gap-14">
           <Intro />
 
           <div className="flex h-[340px] w-full items-center justify-center sm:h-[480px] xl:h-[620px]">
-            <div className="relative flex size-[660px] shrink-0 scale-[0.5] items-center justify-center sm:scale-[0.7] lg:scale-[0.68] xl:scale-[0.92]">
+            <div className="relative flex size-[660px] shrink-0 scale-[0.44] items-center justify-center min-[380px]:scale-[0.5] sm:scale-[0.7] lg:scale-[0.68] xl:scale-[0.92]">
+              {/* Circles ke peechay soft glow */}
+              <div
+                aria-hidden="true"
+                className="absolute size-[600px] rounded-full bg-[radial-gradient(circle,rgba(191,247,71,0.45),rgba(47,158,98,0.15)_45%,transparent_70%)] blur-2xl dark:bg-[radial-gradient(circle,rgba(34,211,238,0.35),rgba(37,99,235,0.18)_45%,transparent_70%)]"
+              />
               {RINGS.map((ring) => (
                 <OrbitingCircles key={ring.radius} {...ring} />
               ))}

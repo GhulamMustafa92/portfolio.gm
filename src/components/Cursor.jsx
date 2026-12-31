@@ -29,9 +29,9 @@ export default function Cursor({ children }) {
   return (
     <div
       onMouseMove={onMove}
-      onMouseOver={(e) => grow(isTarget(e) ? 3.5 : 1)}
-      onMouseDown={(e) => grow(isTarget(e) ? 2.8 : 0.7)}
-      onMouseUp={(e) => grow(isTarget(e) ? 3.5 : 1)}
+      onMouseOver={(e) => grow(isTarget(e) ? 2.5 : 1)}
+      onMouseDown={(e) => grow(isTarget(e) ? 2 : 0.7)}
+      onMouseUp={(e) => grow(isTarget(e) ? 2.5 : 1)}
       onMouseLeave={() => gsap.to(circle.current, { opacity: 0, duration: 0.2, overwrite: "auto" })}
       className="relative"
     >

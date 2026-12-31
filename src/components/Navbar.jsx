@@ -1,7 +1,7 @@
 import { createElement, useState, useEffect } from "react";
 import { flushSync } from "react-dom";
 import { useTheme } from "../lib/theme";
-import { FiHome, FiUser, FiFolder, FiSun, FiMoon, FiDownload, FiMenu, FiX } from "react-icons/fi";
+import { FiHome, FiUser, FiFolder, FiMail, FiSun, FiMoon, FiDownload, FiMenu, FiX, FiGithub, FiLinkedin } from "react-icons/fi";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -9,6 +9,13 @@ const navItems = [
   { id: "home", label: "Home", Icon: FiHome },
   { id: "work", label: "About", Icon: FiUser },
   { id: "services", label: "Projects", Icon: FiFolder },
+  { id: "contact", label: "Contact", Icon: FiMail },
+];
+
+// Apne profile links yahan likhein
+const socials = [
+  { label: "GitHub", Icon: FiGithub, url: "https://github.com/" },
+  { label: "LinkedIn", Icon: FiLinkedin, url: "https://linkedin.com/" },
 ];
 
 // Theme badalte waqt default fade band, taake hamara smooth fade chale
@@ -19,28 +26,47 @@ const themeAnimationCss = `
 
 // 3D button: neeche motai (shadow); hover par upar uthta hai, click par neeche dabta hai
 const press =
-  "cursor-pointer select-none transition-all duration-300 ease-out " +
-  "hover:-translate-y-0.5 active:translate-y-1 active:shadow-none";
+  "cursor-pointer select-none origin-bottom-left transition-all duration-300 ease-out " +
+  "hover:-rotate-6 active:translate-y-1 active:rotate-0 active:shadow-none";
 
 const limeButton =
   `${press} border border-[#7fae1f] bg-[#bff747] text-[#0d3524] shadow-[0_5px_0_#6f9a14] hover:shadow-[0_7px_0_#6f9a14] ` +
   "dark:border-blue-400 dark:bg-blue-600 dark:text-white dark:shadow-[0_5px_0_#1e3a8a] dark:hover:shadow-[0_7px_0_#1e3a8a]";
 
 const plainButton =
-  `${press} border border-slate-300 bg-white text-[#0d3524] shadow-[0_5px_0_#cbd5e1] hover:shadow-[0_7px_0_#cbd5e1] ` +
-  "dark:border-slate-700 dark:bg-slate-900 dark:text-white dark:shadow-[0_5px_0_#1e293b] dark:hover:shadow-[0_7px_0_#1e293b]";
+  `${press} border border-[#0d3524] bg-[#0d3524] text-white shadow-[0_5px_0_#05170f] hover:shadow-[0_7px_0_#05170f] ` +
+  "dark:border-cyan-400/70 dark:bg-slate-800 dark:text-cyan-100 dark:shadow-[0_5px_0_#0e7490] dark:hover:shadow-[0_7px_0_#0e7490]";
 
 export default function Navbar() {
   const { theme, toggleTheme } = useTheme();
   const [active, setActive] = useState("home");
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [progress, setProgress] = useState(0);
   const isDark = theme === "dark";
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 20);
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 20);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(window.scrollY / max, 1) : 0);
+    };
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
+
+  // Screen par jo section hai, us ka button active
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => entries.forEach((entry) => entry.isIntersecting && setActive(entry.target.id)),
+      { rootMargin: "-40% 0px -55% 0px" },
+    );
+    navItems.forEach(({ id }) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
+    return () => observer.disconnect();
   }, []);
 
   const scrollToSection = (id) => {
@@ -68,12 +94,12 @@ export default function Navbar() {
     });
   };
 
-  const navLinks = navItems.map(({ id, label, Icon }) => (
+  const navLinks = navItems.map(({ id, label, Icon }, index) => (
     <li key={id}>
       <button
         type="button"
         onClick={() => scrollToSection(id)}
-        className={`group inline-flex w-full items-center justify-center gap-2 rounded-full px-5 py-3 text-base font-semibold ${active === id ? limeButton : plainButton}`}
+        className={`group inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-base font-semibold lg:px-3 xl:px-5 ${active === id ? limeButton : plainButton} ${index === 1 || id === "contact" ? "origin-bottom-right! hover:rotate-6!" : ""}`}
       >
         {createElement(Icon, { className: "size-5 transition-transform duration-700 ease-out group-hover:rotate-[360deg]" })}
         {label}
@@ -83,10 +109,10 @@ export default function Navbar() {
 
   // Double button: Light aur Dark dono, peeche slide karne wali pill
   const themeButton = (
-    <div className="relative grid grid-cols-2 rounded-full border border-slate-300 bg-slate-100 p-1 shadow-inner dark:border-slate-700 dark:bg-slate-900">
+    <div className="relative grid grid-cols-2 rounded-xl border border-slate-300 bg-slate-100 p-1 shadow-inner dark:border-slate-700 dark:bg-slate-900">
       <span
         aria-hidden="true"
-        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-full transition-all duration-500 ${
+        className={`absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg transition-all duration-500 ${
           isDark ? "translate-x-full bg-blue-600" : "translate-x-0 bg-[#bff747]"
         }`}
       />
@@ -100,7 +126,7 @@ export default function Navbar() {
           onClick={() => isDark !== dark && changeTheme()}
           aria-label={label}
           aria-pressed={isDark === dark}
-          className={`relative flex size-8 cursor-pointer sm:size-10 items-center justify-center rounded-full transition-colors duration-300 ${
+          className={`relative flex size-8 cursor-pointer sm:size-10 items-center justify-center rounded-lg transition-colors duration-300 ${
             isDark === dark ? "text-[#0d3524] dark:text-white" : "text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
           }`}
         >
@@ -117,10 +143,10 @@ export default function Navbar() {
       <style>{themeAnimationCss}</style>
 
       <div
-        className={`mx-auto max-w-7xl rounded-full border px-3 backdrop-blur-xl transition-all duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgba(13,53,36,0.45)] sm:px-6 dark:hover:shadow-[0_0_40px_-12px_#2563eb] ${
+        className={`relative mx-auto max-w-7xl rounded-2xl border mb-4 px-3 backdrop-blur-xl transition-all duration-500 ease-out hover:shadow-[0_18px_40px_-18px_rgba(13,53,36,0.45)] sm:px-6 dark:hover:shadow-[0_0_40px_-12px_#2563eb] ${
           scrolled
-            ? "border-slate-900/15 bg-white/95 shadow-lg dark:border-white/15 dark:bg-black/95"
-            : "border-slate-900/10 bg-white/75 dark:border-white/10 dark:bg-black/75"
+            ? "border-slate-900/15 bg-white/95 shadow-lg dark:border-blue-400/50 dark:bg-[#0f1f4d]/95"
+            : "border-slate-900/10 bg-white/75 dark:border-blue-400/40 dark:bg-[#0f1f4d]/85"
         }`}
       >
         <div className="flex h-22 items-center justify-between gap-2 sm:gap-3">
@@ -132,16 +158,34 @@ export default function Navbar() {
                 <path className="text-white" d="M22 29V11l6 9 6-9v18" />
               </svg>
             </span>
-            <span className="text-lg font-black tracking-tight sm:text-2xl text-slate-900 dark:text-white">
-              GM <span className="text-emerald-700 dark:text-blue-400">Dev's</span>
+            <span className="text-left">
+              <span className="block text-lg font-black tracking-tight sm:text-2xl text-slate-900 dark:text-white">
+                GM <span className="text-emerald-700 dark:text-blue-400">Dev's</span>
+              </span>
+              <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-600 sm:flex dark:text-slate-300">
+                <span className="size-2 animate-pulse rounded-full bg-emerald-500" />
+                Available for work
+              </span>
             </span>
           </button>
 
-          <ul className="hidden items-center gap-3 lg:flex">{navLinks}</ul>
+          <ul className="hidden items-center gap-2 lg:flex xl:gap-3">{navLinks}</ul>
 
           <div className="hidden items-center gap-3 lg:flex">
+            {socials.map(({ label, Icon, url }) => (
+              <a
+                key={label}
+                href={url}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={label}
+                className={`hidden size-11 items-center justify-center rounded-xl xl:flex ${plainButton}`}
+              >
+                {createElement(Icon, { className: "size-5" })}
+              </a>
+            ))}
             {themeButton}
-            <a href={`${BASE}resume.pdf`} download className={`group flex items-center gap-2 rounded-full px-6 py-3 text-base font-semibold ${limeButton}`}>
+            <a href={`${BASE}resume.pdf`} download className={`group flex items-center gap-2 rounded-xl px-4 py-3 text-base font-semibold xl:px-6 ${limeButton}`}>
               Resume
               <FiDownload className="size-4 transition-transform group-hover:translate-y-0.5" />
             </a>
@@ -152,7 +196,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => setIsOpen(!isOpen)}
-              className={`flex size-10 items-center justify-center rounded-full ${plainButton}`}
+              className={`flex size-10 items-center justify-center rounded-xl ${plainButton}`}
               aria-label="Toggle menu"
               aria-expanded={isOpen}
             >
@@ -160,14 +204,21 @@ export default function Navbar() {
             </button>
           </div>
         </div>
+
+        {/* Scroll progress */}
+        <span
+          aria-hidden="true"
+          style={{ transform: `scaleX(${progress})` }}
+          className="absolute inset-x-4 bottom-0 h-1 origin-left rounded-full bg-gradient-to-r from-[#0d3524] to-[#bff747] dark:from-blue-600 dark:to-cyan-400"
+        />
       </div>
 
       {isOpen && (
-        <div className="absolute top-28 right-4 left-4 rounded-2xl border border-slate-900/10 bg-white/95 p-4 shadow-xl backdrop-blur-xl lg:hidden dark:border-white/10 dark:bg-black/95">
+        <div className="absolute top-28 right-4 left-4 rounded-2xl border border-slate-900/10 bg-white/95 p-4 shadow-xl backdrop-blur-xl lg:hidden dark:border-blue-400/40 dark:bg-[#0f1f4d]/95">
           <ul className="flex flex-col gap-4">
             {navLinks}
             <li>
-              <a href={`${BASE}resume.pdf`} download onClick={() => setIsOpen(false)} className={`flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold ${limeButton}`}>
+              <a href={`${BASE}resume.pdf`} download onClick={() => setIsOpen(false)} className={`flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold ${limeButton}`}>
                 Download Resume
                 <FiDownload className="size-4" />
               </a>
